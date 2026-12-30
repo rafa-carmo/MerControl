@@ -98,8 +98,7 @@ class FinancialLaunchController extends Controller
 
 
 
-        // Ensure the stored date has day = 1 (Y-m-01)
-        $month = Carbon::createFromFormat('Y-m', $request->month)->startOfMonth()->toDateString();
+        $month = Carbon::createFromFormat('Y-m-d', "{$request->month}-01")->toDateString();
 
 
         FinancialLaunch::create([
@@ -140,7 +139,7 @@ class FinancialLaunchController extends Controller
             'month' => 'required|date_format:Y-m',
         ]);
 
-        $month = Carbon::createFromFormat('Y-m', $request->month)->startOfMonth()->toDateString();
+        $month = Carbon::createFromFormat('Y-m-d', "{$request->month}-01")->toDateString();
 
 
         $financialLaunch->update([

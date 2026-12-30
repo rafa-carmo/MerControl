@@ -8,18 +8,34 @@ import { PencilLine } from "lucide-react";
 import { DeleteDialog } from "@/components/delete-dialog";
 import expenses from "@/routes/expenses";
 
-export type Expense = {
+export type ExpenseRow = {
     id: number
     description: string | null;
-    value: number;
+    value: number | null;
     paymentMethod: string | null;
     expenseType: string | null;
+    cardClosingDate: string | null;
+    installmentsQuantity: number;
+    isCreditCard: boolean;
+    dateExpense: string | null;
     financial_launch_id: number | null;
     financial_flow_id: number | null;
 }
 
+const formatDate = (date: string | null) => {
+    if (!date) return "—";
 
-export const columns: ColumnDef<Expense>[] = [
+    return `${date.slice(8, 10)}/${date.slice(5, 7)}/${date.slice(0, 4)}`;
+};
+
+const formatClosingDay = (date: string | null) => {
+    if (!date) return "—";
+
+    return date.slice(8, 10);
+};
+
+
+export const columns: ColumnDef<ExpenseRow>[] = [
     {
         accessorKey: "description",
         header: () => <div className="text-start text-xs md:text-base">{trans("Description")}</div>,
@@ -62,8 +78,34 @@ export const columns: ColumnDef<Expense>[] = [
         }
     },
 
+    {
+        accessorKey: "cardClosingDate",
+        header: () => <div className="text-start text-xs md:text-base">Dia do Fechamento</div>,
+        cell: ({ row }) => <div className="text-start text-xs md:text-base">{formatClosingDay(row.original.cardClosingDate)}</div>,
+    },
 
+    {
+        accessorKey: "installmentsQuantity",
+        header: () => <div className="text-start text-xs md:text-base">Parcelamento</div>,
+        cell: ({ row }) => {
+            const { installmentsQuantity, isCreditCard } = row.original;
+            const description = !isCreditCard
+                ? "—"
+                : installmentsQuantity === 1
+                    ? "À vista"
+                    : installmentsQuantity > 1
+                        ? `${installmentsQuantity} parcelas`
+                        : "—";
 
+            return <div className="text-start text-xs md:text-base">{description}</div>;
+        },
+    },
+
+    {
+        accessorKey: "dateExpense",
+        header: () => <div className="text-start text-xs md:text-base">Data da Despesa</div>,
+        cell: ({ row }) => <div className="text-start text-xs md:text-base">{formatDate(row.original.dateExpense)}</div>,
+    },
 
     {
         accessorKey: "actions",
